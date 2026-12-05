@@ -37,15 +37,15 @@ let starter () =
       Resource.stock_of_list [ (Resource.Stone, 6); (Resource.Fresh_water, 5) ];
     forest =
       Resource.stock_of_list [ (Resource.Wood, 8); (Resource.Berries, 6) ];
-    mountain = Resource.stock_of_list [];
+    mountain =
+      Resource.stock_of_list [ (Resource.Stone, 10); (Resource.Fresh_water, 3) ];
   }
 
 (** [native_resources location] returns the resource kinds available at
     [location]. *)
 let native_resources = function
-  | Beach -> [ Resource.Stone; Resource.Fresh_water ]
+  | Beach | Mountain -> [ Resource.Stone; Resource.Fresh_water ]
   | Forest -> [ Resource.Wood; Resource.Berries ]
-  | Mountain -> []
 
 (** [stock_at world location] returns the stock at [location]. *)
 let stock_at world = function

@@ -63,6 +63,34 @@ let movement_tests =
 let gathering_tests =
   "gathering"
   >::: [
+         ( "mountain gathering uses its own supplies" >:: fun _ ->
+           let game =
+             Game.create (World.starter ()) (Player.create World.Mountain)
+           in
+           assert_equal
+             [ (Resource.Stone, 10); (Resource.Fresh_water, 3) ]
+             (World.resources (Game.world game) World.Mountain);
+           let game = ok (Game.step game (Game.Gather Resource.Stone)) in
+           check_error (Game.Gather_error World.Unavailable_here)
+             (Game.step game (Game.Gather Resource.Wood));
+           let rec gather_water remaining game =
+             if remaining = 0 then game
+             else
+               gather_water (remaining - 1)
+                 (ok (Game.step game (Game.Gather Resource.Fresh_water)))
+           in
+           let game = gather_water 3 game in
+           check_error (Game.Gather_error World.Depleted)
+             (Game.step game (Game.Gather Resource.Fresh_water));
+           assert_equal 4 (Game.elapsed_hours game);
+           let inventory = Player.inventory (Game.player game) in
+           assert_equal 1 (Resource.quantity inventory Resource.Stone);
+           assert_equal 3 (Resource.quantity inventory Resource.Fresh_water);
+           let world = Game.world game in
+           assert_equal [ (Resource.Stone, 9); (Resource.Fresh_water, 0) ]
+             (World.resources world World.Mountain);
+           assert_equal [ (Resource.Stone, 6); (Resource.Fresh_water, 5) ]
+             (World.resources world World.Beach) );
          ( "gather moves one unit into inventory" >:: fun _ ->
            let original = Game.initial () in
            let game = ok (Game.step original (Game.Gather Resource.Stone)) in

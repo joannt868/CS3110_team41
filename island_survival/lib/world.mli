@@ -25,7 +25,8 @@ val can_move : location -> location -> bool
 
 val starter : unit -> t
 (** [starter ()] returns the fixed starter island. The Beach has six Stone and
-    five Fresh_water; the Forest has eight Wood and six Berries. *)
+    five Fresh_water; the Forest has eight Wood and six Berries; the Mountain
+    has ten Stone and three Fresh_water. *)
 
 val resources : t -> location -> (Resource.t * int) list
 (** [resources world location] returns the native resources at [location] and
