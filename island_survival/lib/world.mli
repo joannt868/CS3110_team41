@@ -24,7 +24,16 @@ val can_move : location -> location -> bool
 
 val starter : unit -> t
 (** [starter ()] returns the fixed starter island. The Beach has six Stone and
-    five Fresh_water; the Forest has eight Wood and six Berries. *)
+    five Fresh_water; the Forest has eight Wood and six Berries. Neither
+    location starts with a shelter. *)
+
+val build : t -> location -> t
+(** [build world location] returns a world with a shelter at [location].
+    The input world and resource stocks are unchanged. If a shelter is already
+    present there, the world is returned unchanged. *)
+
+val has_shelter : t -> location -> bool
+(** [has_shelter world location] checks for a shelter at [location]. *)
 
 val resources : t -> location -> (Resource.t * int) list
 (** [resources world location] returns the native resources at [location] and

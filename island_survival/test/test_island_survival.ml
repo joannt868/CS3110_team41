@@ -172,6 +172,34 @@ let world_gather_tests =
          );
        ]
 
+let world_shelter_tests =
+  "world shelters"
+  >::: [
+         ( "building adds a shelter only at the chosen location" >:: fun _ ->
+           let original = World.starter () in
+           assert_bool "beach starts without a shelter"
+             (not (World.has_shelter original World.Beach));
+           let built = World.build original World.Forest in
+           assert_bool "forest has a shelter"
+             (World.has_shelter built World.Forest);
+           assert_bool "beach remains without a shelter"
+             (not (World.has_shelter built World.Beach));
+           assert_bool "original forest remains without a shelter"
+             (not (World.has_shelter original World.Forest));
+           assert_equal (World.resources original World.Forest)
+             (World.resources built World.Forest);
+           assert_equal (World.resources original World.Beach)
+             (World.resources built World.Beach);
+           assert_equal built (World.build built World.Forest) );
+         ( "gathering preserves the shelter" >:: fun _ ->
+           let built = World.build (World.starter ()) World.Forest in
+           match World.gather built World.Forest Resource.Wood with
+           | Error _ -> assert_failure "expected wood in the forest"
+           | Ok (updated, _) ->
+               assert_bool "forest still has a shelter"
+                 (World.has_shelter updated World.Forest) );
+       ]
+
 let () =
   run_test_tt_main
     ("island survival"
@@ -181,4 +209,5 @@ let () =
            world_route_tests;
            world_stock_tests;
            world_gather_tests;
+           world_shelter_tests;
          ])

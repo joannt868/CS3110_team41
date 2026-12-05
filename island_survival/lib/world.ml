@@ -5,6 +5,7 @@ type location =
 type t = {
   beach : Resource.stock;
   forest : Resource.stock;
+  shelters : location list;
 }
 
 type gather_error =
@@ -33,7 +34,14 @@ let starter () =
       Resource.stock_of_list [ (Resource.Stone, 6); (Resource.Fresh_water, 5) ];
     forest =
       Resource.stock_of_list [ (Resource.Wood, 8); (Resource.Berries, 6) ];
+    shelters = [];
   }
+
+let has_shelter world location = List.mem location world.shelters
+
+let build world location =
+  if has_shelter world location then world
+  else { world with shelters = location :: world.shelters }
 
 (** [native_resources location] returns the resource kinds available at
     [location]. *)
