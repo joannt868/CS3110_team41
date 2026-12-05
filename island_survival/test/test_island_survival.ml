@@ -72,10 +72,10 @@ let world_route_tests =
            assert_equal [ World.Forest ] (World.destinations World.Beach);
            assert_bool "route exists" (World.can_move World.Beach World.Forest)
          );
-         ( "forest connects to beach" >:: fun _ ->
-           assert_equal [ World.Beach ] (World.destinations World.Forest);
-           assert_bool "route exists" (World.can_move World.Forest World.Beach)
-         );
+         ( "forest connects beach and mountain" >:: fun _ ->
+           assert_equal [ World.Beach; World.Mountain ]
+             (World.destinations World.Forest);
+           assert_equal [ World.Forest ] (World.destinations World.Mountain) );
          ( "staying put is not a route" >:: fun _ ->
            assert_bool "beach has no self route"
              (not (World.can_move World.Beach World.Beach));
@@ -83,7 +83,8 @@ let world_route_tests =
              (not (World.can_move World.Forest World.Forest)) );
          ( "location names" >:: fun _ ->
            assert_equal "Beach" (World.name World.Beach);
-           assert_equal "Forest" (World.name World.Forest) );
+           assert_equal "Forest" (World.name World.Forest);
+           assert_equal "Mountain" (World.name World.Mountain) );
        ]
 
 let world_stock_tests =

@@ -2,6 +2,7 @@
 type location =
   | Beach
   | Forest
+  | Mountain
 
 type t
 (** The island and its remaining resources. *)

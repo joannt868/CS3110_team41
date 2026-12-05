@@ -46,6 +46,18 @@ let movement_tests =
              (Game.step game (Game.Move World.Beach));
            assert_equal World.Beach (Player.location (Game.player game));
            assert_equal 0 (Game.elapsed_hours game) );
+         ( "mountain travel goes through the forest" >:: fun _ ->
+           let beach = Game.initial () in
+           check_error (Game.Move_error Player.No_route)
+             (Game.step beach (Game.Move World.Mountain));
+           assert_equal 0 (Game.elapsed_hours beach);
+           let forest = ok (Game.step beach (Game.Move World.Forest)) in
+           let mountain = ok (Game.step forest (Game.Move World.Mountain)) in
+           assert_equal World.Mountain (Player.location (Game.player mountain));
+           assert_equal 4 (Game.elapsed_hours mountain);
+           let returned = ok (Game.step mountain (Game.Move World.Forest)) in
+           assert_equal World.Forest (Player.location (Game.player returned));
+           assert_equal 6 (Game.elapsed_hours returned) );
        ]
 
 let gathering_tests =
