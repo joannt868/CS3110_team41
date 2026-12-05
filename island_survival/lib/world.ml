@@ -1,10 +1,12 @@
 type location =
   | Beach
   | Forest
+  | Mountain
 
 type t = {
   beach : Resource.stock;
   forest : Resource.stock;
+  mountain : Resource.stock;
 }
 
 type gather_error =
@@ -15,12 +17,14 @@ type gather_error =
 let name = function
   | Beach -> "Beach"
   | Forest -> "Forest"
+  | Mountain -> "Mountain"
 
 (** [destinations location] returns the locations directly reachable from
     [location]. *)
 let destinations = function
   | Beach -> [ Forest ]
-  | Forest -> [ Beach ]
+  | Forest -> [ Beach; Mountain ]
+  | Mountain -> [ Forest ]
 
 (** [can_move origin destination] returns whether a direct route connects
     [origin] to [destination]. *)
@@ -33,18 +37,21 @@ let starter () =
       Resource.stock_of_list [ (Resource.Stone, 6); (Resource.Fresh_water, 5) ];
     forest =
       Resource.stock_of_list [ (Resource.Wood, 8); (Resource.Berries, 6) ];
+    mountain =
+      Resource.stock_of_list [ (Resource.Stone, 10); (Resource.Fresh_water, 3) ];
   }
 
 (** [native_resources location] returns the resource kinds available at
     [location]. *)
 let native_resources = function
-  | Beach -> [ Resource.Stone; Resource.Fresh_water ]
+  | Beach | Mountain -> [ Resource.Stone; Resource.Fresh_water ]
   | Forest -> [ Resource.Wood; Resource.Berries ]
 
 (** [stock_at world location] returns the stock at [location]. *)
 let stock_at world = function
   | Beach -> world.beach
   | Forest -> world.forest
+  | Mountain -> world.mountain
 
 (** [resources world location] returns the native resources at [location] and
     their remaining quantities. *)
@@ -72,5 +79,6 @@ let gather world location resource =
           match location with
           | Beach -> { world with beach = stock }
           | Forest -> { world with forest = stock }
+          | Mountain -> { world with mountain = stock }
         in
         Ok (updated, resource)

@@ -27,7 +27,7 @@ the game to see this list.
 
 | Command | Result | Time |
 | --- | --- | --- |
-| `move beach` or `move forest` | Move along a direct route | 2 hours |
+| `move beach`, `move forest`, or `move mountain` | Move along a direct route | 2 hours |
 | `gather stone`, `gather water`, `gather wood`, or `gather berries` | Collect one unit at the current location | 1 hour |
 | `craft pickaxe` or `craft shelter` | Use inventory resources to make one item | 2 hours |
 | `eat` | Use one berry to restore hunger | 1 hour |
@@ -37,9 +37,10 @@ the game to see this list.
 | `help` | Show command instructions | None |
 | `quit` | End the run and show survival time | None |
 
-`gather fresh water` also works. Gathering is limited by the resources at each
-location: the Beach begins with six stone and five fresh water; the Forest has
-eight wood and six berries. A pickaxe costs one wood and two stone, and a shelter
+To reach Mountain from the Beach, enter `move forest` then `move mountain`.
+`gather fresh water` also works. The Beach starts with six stone and five fresh
+water, the Forest with eight wood and six berries, and Mountain with ten stone
+and three fresh water. A pickaxe costs one wood and two stone, and a shelter
 costs three wood. You can make each item once. Crafted items are recorded and
 displayed, but they do not change gameplay yet.
 
