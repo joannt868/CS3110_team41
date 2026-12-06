@@ -11,6 +11,8 @@ let parsing_tests =
          ( "commands ignore case and surrounding spaces" >:: fun _ ->
            assert_equal (Ok (Terminal.Action (Game.Move World.Forest)))
              (Terminal.parse "  MOVE   FoReSt  ");
+           assert_equal (Ok (Terminal.Action (Game.Move World.Mountain)))
+             (Terminal.parse "  MOVE   MoUnTaIn  ");
            assert_equal (Ok Terminal.Status) (Terminal.parse " Status ");
            assert_equal (Ok Terminal.Help) (Terminal.parse "HELP");
            assert_equal (Ok Terminal.Quit) (Terminal.parse " quit ") );
@@ -35,12 +37,21 @@ let parsing_tests =
            assert_equal
              (Error
                 "Unknown command or arguments. Type help to see your options.")
-             (Terminal.parse "move mountain") );
+             (Terminal.parse "move ocean") );
        ]
 
 let display_tests =
   "terminal display"
   >::: [
+         ( "mountain frame shows the return route and supplies" >:: fun _ ->
+           let game =
+             Game.create (World.starter ()) (Player.create World.Mountain)
+           in
+           let frame = Terminal.render_state game in
+           assert_bool "location" (line_present "Location: Mountain" frame);
+           assert_bool "route back to forest" (line_present "Routes: Forest" frame);
+           assert_bool "mountain resources"
+             (line_present "Resources here: Stone: 10, Fresh water: 3" frame) );
          ( "initial frame shows relevant game state" >:: fun _ ->
            let frame = Terminal.render_state (Game.initial ()) in
            assert_bool "day and hour" (line_present "Day 1, Hour 0" frame);
