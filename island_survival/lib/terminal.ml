@@ -16,6 +16,7 @@ let unknown_command =
 let parse_move = function
   | [ "beach" ] -> Ok (Action (Game.Move World.Beach))
   | [ "forest" ] -> Ok (Action (Game.Move World.Forest))
+  | [ "mountain" ] -> Ok (Action (Game.Move World.Mountain))
   | _ -> unknown_command
 
 (** [parse_gather target] returns a gather command for a known [target]. *)
@@ -52,7 +53,7 @@ let help =
   String.concat "\n"
     [
       "Commands:";
-      "  move beach|forest         Move to a connected location (2 hours)";
+      "  move beach|forest|mountain  Move to a connected location (2 hours)";
       "  gather stone|water|wood|berries  Collect one unit (1 hour)";
       "  craft pickaxe|shelter     Make one item (2 hours)";
       "  eat                       Eat one berry (1 hour)";

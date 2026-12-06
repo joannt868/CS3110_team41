@@ -72,18 +72,21 @@ let world_route_tests =
            assert_equal [ World.Forest ] (World.destinations World.Beach);
            assert_bool "route exists" (World.can_move World.Beach World.Forest)
          );
-         ( "forest connects to beach" >:: fun _ ->
-           assert_equal [ World.Beach ] (World.destinations World.Forest);
-           assert_bool "route exists" (World.can_move World.Forest World.Beach)
-         );
+         ( "forest connects beach and mountain" >:: fun _ ->
+           assert_equal [ World.Beach; World.Mountain ]
+             (World.destinations World.Forest);
+           assert_equal [ World.Forest ] (World.destinations World.Mountain) );
          ( "staying put is not a route" >:: fun _ ->
            assert_bool "beach has no self route"
              (not (World.can_move World.Beach World.Beach));
            assert_bool "forest has no self route"
-             (not (World.can_move World.Forest World.Forest)) );
+             (not (World.can_move World.Forest World.Forest));
+           assert_bool "mountain has no self route"
+             (not (World.can_move World.Mountain World.Mountain)) );
          ( "location names" >:: fun _ ->
            assert_equal "Beach" (World.name World.Beach);
-           assert_equal "Forest" (World.name World.Forest) );
+           assert_equal "Forest" (World.name World.Forest);
+           assert_equal "Mountain" (World.name World.Mountain) );
        ]
 
 let world_stock_tests =
@@ -105,6 +108,14 @@ let world_stock_tests =
            assert_equal 8 (World.quantity world World.Forest Resource.Wood);
            assert_equal 6 (World.quantity world World.Forest Resource.Berries)
          );
+         ( "mountain starts with stone and fresh water" >:: fun _ ->
+           let world = World.starter () in
+           assert_equal
+             [ (Resource.Stone, 10); (Resource.Fresh_water, 3) ]
+             (World.resources world World.Mountain);
+           assert_equal 10 (World.quantity world World.Mountain Resource.Stone);
+           assert_equal 3
+             (World.quantity world World.Mountain Resource.Fresh_water) );
          ( "unavailable resources have zero quantity" >:: fun _ ->
            let world = World.starter () in
            assert_equal 0 (World.quantity world World.Beach Resource.Wood);
@@ -136,6 +147,18 @@ let world_gather_tests =
                assert_equal Resource.Berries gathered;
                assert_equal 5
                  (World.quantity updated World.Forest Resource.Berries) );
+         ( "mountain gathering updates only mountain stock" >:: fun _ ->
+           let world = World.starter () in
+           match World.gather world World.Mountain Resource.Stone with
+           | Error _ -> assert_failure "expected stone on the mountain"
+           | Ok (updated, gathered) ->
+               assert_equal Resource.Stone gathered;
+               assert_equal 9
+                 (World.quantity updated World.Mountain Resource.Stone);
+               assert_equal 6
+                 (World.quantity updated World.Beach Resource.Stone);
+               assert_equal 8
+                 (World.quantity updated World.Forest Resource.Wood) );
          ( "resource unavailable at location" >:: fun _ ->
            let world = World.starter () in
            assert_equal (Error World.Unavailable_here)
@@ -198,6 +221,13 @@ let world_shelter_tests =
            | Ok (updated, _) ->
                assert_bool "forest still has a shelter"
                  (World.has_shelter updated World.Forest) );
+         ( "mountain gathering preserves a shelter" >:: fun _ ->
+           let built = World.build (World.starter ()) World.Mountain in
+           match World.gather built World.Mountain Resource.Stone with
+           | Error _ -> assert_failure "expected stone on the mountain"
+           | Ok (updated, _) ->
+               assert_bool "mountain still has a shelter"
+                 (World.has_shelter updated World.Mountain) );
        ]
 
 let () =

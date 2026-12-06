@@ -2,6 +2,7 @@
 type location =
   | Beach
   | Forest
+  | Mountain
 
 type t
 (** The island and its remaining resources. *)
@@ -24,8 +25,8 @@ val can_move : location -> location -> bool
 
 val starter : unit -> t
 (** [starter ()] returns the fixed starter island. The Beach has six Stone and
-    five Fresh_water; the Forest has eight Wood and six Berries. Neither
-    location starts with a shelter. *)
+    five Fresh_water; the Forest has eight Wood and six Berries; the Mountain
+    has ten Stone and three Fresh_water. No location starts with a shelter. *)
 
 val build : t -> location -> t
 (** [build world location] returns a world with a shelter at [location].
