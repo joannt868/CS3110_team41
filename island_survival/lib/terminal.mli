@@ -15,7 +15,7 @@ val help : string
 
 val render_state : Game.t -> string
 (** [render_state game] returns the current location, routes, resources,
-    inventory, items, statistics, and time as terminal text. *)
+    shelter status, inventory, items, statistics, and time as terminal text. *)
 
 val render_success : Game.action -> string
 (** [render_success action] returns a message for a completed [action]. *)

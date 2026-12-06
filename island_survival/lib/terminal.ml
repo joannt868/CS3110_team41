@@ -97,6 +97,7 @@ let days_and_hours total_hours = (total_hours / 24, total_hours mod 24)
 let render_state game =
   let player = Game.player game in
   let location = Player.location player in
+  let shelter = World.has_shelter (Game.world game) location in
   let days, hour = days_and_hours (Game.elapsed_hours game) in
   let routes = show_list World.name (World.destinations location) in
   let resources = show_resources (World.resources (Game.world game) location) in
@@ -106,6 +107,7 @@ let render_state game =
     [
       Printf.sprintf "Day %d, Hour %d" (days + 1) hour;
       "Location: " ^ World.name location;
+      "Shelter here: " ^ if shelter then "Yes" else "No";
       "Routes: " ^ routes;
       "Resources here: " ^ resources;
       "Inventory: " ^ inventory;
