@@ -52,10 +52,28 @@ let display_tests =
            assert_bool "route back to forest" (line_present "Routes: Forest" frame);
            assert_bool "mountain resources"
              (line_present "Resources here: Stone: 10, Fresh water: 3" frame) );
+         ( "shelter status is location-specific" >:: fun _ ->
+           let world = World.build (World.starter ()) World.Forest in
+           let forest_game = Game.create world (Player.create World.Forest) in
+           let beach_game = Game.create world (Player.create World.Beach) in
+           let mountain_world = World.build world World.Mountain in
+           let mountain_game =
+             Game.create mountain_world (Player.create World.Mountain)
+           in
+           assert_bool "forest shelter"
+             (line_present "Shelter here: Yes"
+                (Terminal.render_state forest_game));
+           assert_bool "beach has no shelter"
+             (line_present "Shelter here: No"
+                (Terminal.render_state beach_game));
+           assert_bool "mountain shelter"
+             (line_present "Shelter here: Yes"
+                (Terminal.render_state mountain_game)) );
          ( "initial frame shows relevant game state" >:: fun _ ->
            let frame = Terminal.render_state (Game.initial ()) in
            assert_bool "day and hour" (line_present "Day 1, Hour 0" frame);
            assert_bool "location" (line_present "Location: Beach" frame);
+           assert_bool "no shelter" (line_present "Shelter here: No" frame);
            assert_bool "routes" (line_present "Routes: Forest" frame);
            assert_bool "resources"
              (line_present "Resources here: Stone: 6, Fresh water: 5" frame);
