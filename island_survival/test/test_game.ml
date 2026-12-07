@@ -183,6 +183,25 @@ let survival_tests =
 let crafting_tests =
   "crafting in game"
   >::: [
+         ( "shelter is placed at the crafting location" >:: fun _ ->
+           let inventory = Resource.stock_of_list [ (Resource.Wood, 3) ] in
+           let start = Game.create (World.starter ()) (Player.create ~inventory World.Forest) in
+           let game = ok (Game.step start (Game.Craft Crafting.Shelter)) in
+           assert_bool "forest shelter" (World.has_shelter (Game.world game) World.Forest);
+           assert_bool "beach exposed" (not (World.has_shelter (Game.world game) World.Beach)) );
+         ( "pickaxe gathers two then the final stone" >:: fun _ ->
+           let inventory = Resource.stock_of_list (Crafting.recipe Crafting.Pickaxe) in
+           let world, _ = ok (World.gather ~amount:3 (World.starter ()) World.Beach Resource.Stone) in
+           let game = Game.create world (Player.create ~inventory World.Beach) in
+           let ready = ok (Game.step game (Game.Craft Crafting.Pickaxe)) in
+           let action = Game.Gather Resource.Stone in
+           let first = ok (Game.step ready action) in
+           let last = ok (Game.step first action) in
+           assert_equal "Gathered 2 Stone." (Terminal.render_success ~before:ready ~after:first action);
+           assert_equal "Gathered 1 Stone." (Terminal.render_success ~before:first ~after:last action);
+           assert_equal 4 (Game.elapsed_hours last);
+           assert_equal 3 (Resource.quantity (Player.inventory (Game.player last)) Resource.Stone);
+           check_error (Game.Gather_error World.Depleted) (Game.step last action) );
          ( "pickaxe consumes ingredients and costs two hours" >:: fun _ ->
            let inventory =
              Resource.stock_of_list [ (Resource.Wood, 1); (Resource.Stone, 2) ]

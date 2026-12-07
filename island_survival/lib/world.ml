@@ -74,19 +74,23 @@ let resources world location =
 let quantity world location resource =
   Resource.quantity (stock_at world location) resource
 
-(** [gather world location resource] returns a world with one unit removed and
-    the gathered resource, or an error if gathering cannot succeed. *)
-let gather world location resource =
-  if not (List.mem resource (native_resources location)) then
-    Error Unavailable_here
+let gather ?(amount = 1) world location resource =
+  if amount <= 0 then invalid_arg "World.gather: amount must be positive";
+  if not (List.mem resource (native_resources location)) then Error Unavailable_here
   else
-    match Resource.take_one (stock_at world location) resource with
-    | Error Resource.Out_of_stock -> Error Depleted
-    | Ok stock ->
-        let updated =
-          match location with
-          | Beach -> { world with beach = stock }
-          | Forest -> { world with forest = stock }
-          | Mountain -> { world with mountain = stock }
-        in
-        Ok (updated, resource)
+    let count = min amount (quantity world location resource) in
+    if count = 0 then Error Depleted
+    else
+      let stock =
+        resources world location
+        |> List.map (fun (kind, n) ->
+               (kind, if kind = resource then n - count else n))
+        |> Resource.stock_of_list
+      in
+      let updated =
+        match location with
+        | Beach -> { world with beach = stock }
+        | Forest -> { world with forest = stock }
+        | Mountain -> { world with mountain = stock }
+      in
+      Ok (updated, count)

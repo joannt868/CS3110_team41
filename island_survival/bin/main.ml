@@ -15,7 +15,7 @@ let run_action game action =
       print_endline (Terminal.render_error reason);
       Continue game
   | Ok updated ->
-      print_endline (Terminal.render_success action);
+      print_endline (Terminal.render_success ~before:game ~after:updated action);
       Continue updated
 
 (** [run_command game command] returns the next turn after handling [command].
