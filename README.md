@@ -31,7 +31,8 @@ the game to see this list.
 | Command | Result | Time |
 | --- | --- | --- |
 | `move beach`, `move forest`, or `move mountain` | Move along a direct route | 2 hours |
-| `gather stone`, `gather water`, `gather wood`, or `gather berries` | Collect one unit at the current location | 1 hour |
+| `gather stone`, `gather water`, `gather wood`, or `gather berries` | Collect one unit, or up to two stone with a pickaxe | 1 hour |
+| `recipes` | Show recipe ingredients, shortages, and crafting status | No time |
 | `craft pickaxe` or `craft shelter` | Use inventory resources to make one item | 2 hours |
 | `eat` | Use one berry to restore hunger | 1 hour |
 | `drink` | Use one fresh water to restore thirst | 1 hour |

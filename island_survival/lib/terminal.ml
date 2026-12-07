@@ -1,6 +1,7 @@
 type command =
   | Action of Game.action
   | Status
+  | Recipes
   | Help
   | Quit
 
@@ -37,6 +38,7 @@ let parse_craft = function
 (** [parse line] returns a command or a short usage message. *)
 let parse line =
   match words line with
+  | [ "recipes" ] -> Ok Recipes
   | [ "help" ] -> Ok Help
   | [ "status" ] -> Ok Status
   | [ "quit" ] -> Ok Quit
@@ -54,7 +56,8 @@ let help =
     [
       "Commands:";
       "  move beach|forest|mountain  Move to a connected location (2 hours)";
-      "  gather stone|water|wood|berries  Collect one unit (1 hour)";
+      "  gather stone|water|wood|berries  Collect one unit, or up to two stone with a pickaxe (1 hour)";
+      "  recipes                   Show ingredients and crafting status (no time)";
       "  craft pickaxe|shelter     Make one item (2 hours)";
       "  eat                       Eat one berry (1 hour)";
       "  drink                     Drink one fresh water (1 hour)";
@@ -68,6 +71,27 @@ let help =
 let item_name = function
   | Crafting.Pickaxe -> "Pickaxe"
   | Crafting.Shelter -> "Shelter"
+
+let render_recipes game =
+  let inventory = Player.inventory (Game.player game) in
+  let ingredients entries =
+    entries
+    |> List.map (fun (resource, count) ->
+           Printf.sprintf "%d %s" count (String.lowercase_ascii (Resource.name resource)))
+    |> String.concat " + "
+  in
+  let describe item =
+    let status =
+      if List.mem item (Game.items game) then "Already crafted"
+      else
+        match Crafting.craft inventory item with
+        | Ok _ -> "Ready to craft"
+        | Error (Crafting.Missing_ingredients missing) -> "Need " ^ ingredients missing
+    in
+    Printf.sprintf "%s — %s — %s" (item_name item)
+      (ingredients (Crafting.recipe item)) status
+  in
+  String.concat "\n" (List.map describe [ Crafting.Pickaxe; Crafting.Shelter ])
 
 (** [show_list render values] returns comma-separated [values], or [none] when
     the list is empty. *)

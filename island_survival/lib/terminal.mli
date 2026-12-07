@@ -3,6 +3,7 @@
 type command =
   | Action of Game.action
   | Status
+  | Recipes
   | Help
   | Quit
 
@@ -12,6 +13,9 @@ val parse : string -> (command, string) result
 
 val help : string
 (** [help] lists all commands and their arguments. *)
+
+val render_recipes : Game.t -> string
+(** Lists ingredients and crafting status for each recipe. *)
 
 val render_weather : Weather.t -> bool -> string
 (** [render_weather weather sheltered] returns the weather line of the status

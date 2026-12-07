@@ -14,6 +14,7 @@ let parsing_tests =
            assert_equal (Ok (Terminal.Action (Game.Move World.Mountain)))
              (Terminal.parse "  MOVE   MoUnTaIn  ");
            assert_equal (Ok Terminal.Status) (Terminal.parse " Status ");
+           assert_equal (Ok Terminal.Recipes) (Terminal.parse "  ReCiPeS ");
            assert_equal (Ok Terminal.Help) (Terminal.parse "HELP");
            assert_equal (Ok Terminal.Quit) (Terminal.parse " quit ") );
          ( "water names and other actions" >:: fun _ ->
@@ -43,6 +44,18 @@ let parsing_tests =
 let display_tests =
   "terminal display"
   >::: [
+         ( "recipes show shortages, readiness, and ownership" >:: fun _ ->
+           let inventory = Resource.stock_of_list [ (Resource.Wood, 3); (Resource.Stone, 1) ] in
+           let game = Game.create (World.starter ()) (Player.create ~inventory World.Forest) in
+           let recipes = Terminal.render_recipes game in
+           assert_bool "missing one stone"
+             (line_present "Pickaxe — 1 wood + 2 stone — Need 1 stone" recipes);
+           assert_bool "ready for shelter"
+             (line_present "Shelter — 3 wood — Ready to craft" recipes);
+           match Game.step game (Game.Craft Crafting.Shelter) with
+           | Error _ -> assert_failure "expected shelter to be crafted"
+           | Ok built -> assert_bool "already owns shelter"
+               (line_present "Shelter — 3 wood — Already crafted" (Terminal.render_recipes built)) );
          ( "mountain frame shows the return route and supplies" >:: fun _ ->
            let game =
              Game.create (World.starter ()) (Player.create World.Mountain)
