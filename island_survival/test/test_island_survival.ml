@@ -160,6 +160,37 @@ let world_gather_tests =
                  (World.quantity updated World.Beach Resource.Stone);
                assert_equal 8
                  (World.quantity updated World.Forest Resource.Wood) );
+         ( "gathering supports requested amounts and partial stocks" >:: fun _ ->
+           let original = World.starter () in
+           match World.gather ~amount:2 original World.Mountain Resource.Stone with
+           | Error _ -> assert_failure "expected two mountain stones"
+           | Ok (twice, 2) -> (
+               assert_equal 8
+                 (World.quantity twice World.Mountain Resource.Stone);
+               match
+                 World.gather ~amount:20 twice World.Mountain Resource.Stone
+               with
+               | Error _ -> assert_failure "expected remaining mountain stones"
+               | Ok (partial, 8) ->
+                   assert_equal 0
+                     (World.quantity partial World.Mountain Resource.Stone)
+               | Ok (_, count) ->
+                   assert_failure
+                     (Printf.sprintf "expected eight stones, got %d" count))
+           | Ok (_, count) ->
+               assert_failure
+                 (Printf.sprintf "expected two stones, got %d" count) );
+         ( "nonpositive gathering amounts are rejected" >:: fun _ ->
+           let world = World.starter () in
+           assert_raises
+             (Invalid_argument "World.gather: amount must be positive")
+             (fun () ->
+               ignore (World.gather ~amount:0 world World.Beach Resource.Stone));
+           assert_raises
+             (Invalid_argument "World.gather: amount must be positive")
+             (fun () ->
+               ignore
+                 (World.gather ~amount:(-1) world World.Beach Resource.Stone)) );
          ( "resource unavailable at location" >:: fun _ ->
            let world = World.starter () in
            assert_equal (Error World.Unavailable_here)
@@ -202,11 +233,17 @@ let world_shelter_tests =
            let original = World.starter () in
            assert_bool "beach starts without a shelter"
              (not (World.has_shelter original World.Beach));
+           assert_bool "forest starts without a shelter"
+             (not (World.has_shelter original World.Forest));
+           assert_bool "mountain starts without a shelter"
+             (not (World.has_shelter original World.Mountain));
            let built = World.build original World.Forest in
            assert_bool "forest has a shelter"
              (World.has_shelter built World.Forest);
            assert_bool "beach remains without a shelter"
              (not (World.has_shelter built World.Beach));
+           assert_bool "mountain remains without a shelter"
+             (not (World.has_shelter built World.Mountain));
            assert_bool "original forest remains without a shelter"
              (not (World.has_shelter original World.Forest));
            assert_equal
@@ -215,7 +252,24 @@ let world_shelter_tests =
            assert_equal
              (World.resources original World.Beach)
              (World.resources built World.Beach);
+           assert_equal (World.resources original World.Mountain)
+             (World.resources built World.Mountain);
            assert_equal built (World.build built World.Forest) );
+         ( "building a shelter at mountain preserves its resources" >:: fun _ ->
+           let original = World.starter () in
+           let built = World.build original World.Mountain in
+           assert_bool "mountain has a shelter"
+             (World.has_shelter built World.Mountain);
+           assert_bool "beach has no shelter"
+             (not (World.has_shelter built World.Beach));
+           assert_bool "forest has no shelter"
+             (not (World.has_shelter built World.Forest));
+           assert_equal (World.resources original World.Mountain)
+             (World.resources built World.Mountain);
+           assert_equal (World.resources original World.Beach)
+             (World.resources built World.Beach);
+           assert_equal (World.resources original World.Forest)
+             (World.resources built World.Forest) );
          ( "gathering preserves the shelter" >:: fun _ ->
            let built = World.build (World.starter ()) World.Forest in
            match World.gather built World.Forest Resource.Wood with
@@ -230,6 +284,28 @@ let world_shelter_tests =
            | Ok (updated, _) ->
                assert_bool "mountain still has a shelter"
                  (World.has_shelter updated World.Mountain) );
+         ( "starter worlds are independent for shelters" >:: fun _ ->
+           let first = World.starter () in
+           let second = World.starter () in
+           let updated = World.build first World.Mountain in
+           assert_bool "updated world has mountain shelter"
+             (World.has_shelter updated World.Mountain);
+           assert_bool "original world has no mountain shelter"
+             (not (World.has_shelter first World.Mountain));
+           assert_bool "second world has no mountain shelter"
+             (not (World.has_shelter second World.Mountain));
+           match World.gather updated World.Mountain Resource.Stone with
+           | Error _ -> assert_failure "expected mountain stone"
+           | Ok (gathered, 1) ->
+               assert_equal 10
+                 (World.quantity first World.Mountain Resource.Stone);
+               assert_equal 10
+                 (World.quantity second World.Mountain Resource.Stone);
+               assert_equal 9
+                 (World.quantity gathered World.Mountain Resource.Stone)
+           | Ok (_, count) ->
+               assert_failure
+                 (Printf.sprintf "expected one stone, got %d" count) );
        ]
 
 let () =
