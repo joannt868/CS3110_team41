@@ -1,3 +1,8 @@
 (tests
- (names test_island_survival test_crafting test_player test_game test_terminal)
+ (names
+  test_island_survival
+  test_crafting
+  test_player
+  test_game
+  test_terminal)
  (libraries ounit2 island_survival))

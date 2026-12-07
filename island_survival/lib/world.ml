@@ -76,7 +76,8 @@ let quantity world location resource =
 
 let gather ?(amount = 1) world location resource =
   if amount <= 0 then invalid_arg "World.gather: amount must be positive";
-  if not (List.mem resource (native_resources location)) then Error Unavailable_here
+  if not (List.mem resource (native_resources location)) then
+    Error Unavailable_here
   else
     let count = min amount (quantity world location resource) in
     if count = 0 then Error Depleted
@@ -84,7 +85,7 @@ let gather ?(amount = 1) world location resource =
       let stock =
         resources world location
         |> List.map (fun (kind, n) ->
-               (kind, if kind = resource then n - count else n))
+            (kind, if kind = resource then n - count else n))
         |> Resource.stock_of_list
       in
       let updated =

@@ -73,7 +73,8 @@ let world_route_tests =
            assert_bool "route exists" (World.can_move World.Beach World.Forest)
          );
          ( "forest connects beach and mountain" >:: fun _ ->
-           assert_equal [ World.Beach; World.Mountain ]
+           assert_equal
+             [ World.Beach; World.Mountain ]
              (World.destinations World.Forest);
            assert_equal [ World.Forest ] (World.destinations World.Mountain) );
          ( "staying put is not a route" >:: fun _ ->
@@ -170,8 +171,7 @@ let world_gather_tests =
              if remaining = 0 then world
              else
                match World.gather world World.Beach Resource.Stone with
-               | Ok (updated, 1) ->
-                   gather_stone (remaining - 1) updated
+               | Ok (updated, 1) -> gather_stone (remaining - 1) updated
                | _ -> assert_failure "stone ran out too early"
            in
            let depleted = gather_stone 6 original in
@@ -209,9 +209,11 @@ let world_shelter_tests =
              (not (World.has_shelter built World.Beach));
            assert_bool "original forest remains without a shelter"
              (not (World.has_shelter original World.Forest));
-           assert_equal (World.resources original World.Forest)
+           assert_equal
+             (World.resources original World.Forest)
              (World.resources built World.Forest);
-           assert_equal (World.resources original World.Beach)
+           assert_equal
+             (World.resources original World.Beach)
              (World.resources built World.Beach);
            assert_equal built (World.build built World.Forest) );
          ( "gathering preserves the shelter" >:: fun _ ->

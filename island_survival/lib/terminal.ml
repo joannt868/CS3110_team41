@@ -107,7 +107,7 @@ let render_state game =
     [
       Printf.sprintf "Day %d, Hour %d" (days + 1) hour;
       "Location: " ^ World.name location;
-      "Shelter here: " ^ if shelter then "Yes" else "No";
+      ("Shelter here: " ^ if shelter then "Yes" else "No");
       "Routes: " ^ routes;
       "Resources here: " ^ resources;
       "Inventory: " ^ inventory;
@@ -121,8 +121,12 @@ let render_state game =
 let render_success ~before ~after = function
   | Game.Move location -> "Moved to " ^ World.name location ^ "."
   | Game.Gather resource ->
-      let count game = Resource.quantity (Player.inventory (Game.player game)) resource in
-      Printf.sprintf "Gathered %d %s." (count after - count before) (Resource.name resource)
+      let count game =
+        Resource.quantity (Player.inventory (Game.player game)) resource
+      in
+      Printf.sprintf "Gathered %d %s."
+        (count after - count before)
+        (Resource.name resource)
   | Game.Craft item -> "Crafted " ^ item_name item ^ "."
   | Game.Eat -> "Ate one berry."
   | Game.Drink -> "Drank one fresh water."

@@ -7,7 +7,9 @@ let tests =
          ( "pickaxe consumes wood and stone" >:: fun _ ->
            let stock =
              Resource.stock_of_list
-               [ (Resource.Wood, 2); (Resource.Stone, 2); (Resource.Berries, 1) ]
+               [
+                 (Resource.Wood, 2); (Resource.Stone, 2); (Resource.Berries, 1);
+               ]
            in
            match Crafting.craft stock Crafting.Pickaxe with
            | Error _ -> assert_failure "expected enough ingredients"

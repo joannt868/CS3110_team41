@@ -61,18 +61,23 @@ let apply_move game destination =
   | Error reason -> Error (Move_error reason)
   | Ok player -> Ok (complete game Player.Move game.world player game.items)
 
-(** [apply_gather game resource] returns the game after collecting
-    [resource], or reports why gathering failed. *)
+(** [apply_gather game resource] returns the game after collecting [resource],
+    or reports why gathering failed. *)
 let apply_gather game resource =
   let amount =
     if resource = Resource.Stone && List.mem Crafting.Pickaxe game.items then 2
     else 1
   in
-  match World.gather ~amount game.world (Player.location game.player) resource with
+  match
+    World.gather ~amount game.world (Player.location game.player) resource
+  with
   | Error reason -> Error (Gather_error reason)
   | Ok (world, gathered) ->
-      let player = Player.with_inventory
-          (Resource.add (Player.inventory game.player) resource gathered) game.player in
+      let player =
+        Player.with_inventory
+          (Resource.add (Player.inventory game.player) resource gathered)
+          game.player
+      in
       Ok (complete game Player.Gather world player game.items)
 
 (** [apply_craft game item] returns the game after making [item], or reports
@@ -89,9 +94,7 @@ let apply_craft game item =
           | Crafting.Shelter -> World.build game.world (Player.location player)
           | Crafting.Pickaxe -> game.world
         in
-        Ok
-          (complete game Player.Craft world player
-             (game.items @ [ crafted ]))
+        Ok (complete game Player.Craft world player (game.items @ [ crafted ]))
 
 (** [apply_consume game action consume] returns the game after [consume]
     succeeds and spends time for [action], or reports a missing resource. *)

@@ -192,7 +192,9 @@ let integration_tests =
              ok (World.gather world (Player.location p) Resource.Berries)
            in
            assert_equal 1 count;
-           let p = Player.receive Resource.Berries p |> Player.spend Player.Gather in
+           let p =
+             Player.receive Resource.Berries p |> Player.spend Player.Gather
+           in
            assert_stats ~health:100 ~hunger:88 ~thirst:82 p;
            let p = ok (Player.eat p) |> Player.spend Player.Eat in
            (* 88 + 20 = 108, clamped to 100, then -4 for the hour. *)
