@@ -1,6 +1,8 @@
 type command =
   | Action of Game.action
   | Status
+  | Actions
+  | Recipes
   | Help
   | Quit
 
@@ -37,6 +39,8 @@ let parse_craft = function
 (** [parse line] returns a command or a short usage message. *)
 let parse line =
   match words line with
+  | [ "actions" ] -> Ok Actions
+  | [ "recipes" ] -> Ok Recipes
   | [ "help" ] -> Ok Help
   | [ "status" ] -> Ok Status
   | [ "quit" ] -> Ok Quit
@@ -54,7 +58,9 @@ let help =
     [
       "Commands:";
       "  move beach|forest|mountain  Move to a connected location (2 hours)";
-      "  gather stone|water|wood|berries  Collect one unit (1 hour)";
+      "  gather stone|water|wood|berries  Collect one unit, or up to two stone with a pickaxe (1 hour)";
+      "  actions                   Show currently available actions (no time)";
+      "  recipes                   Show ingredients and crafting status (no time)";
       "  craft pickaxe|shelter     Make one item (2 hours)";
       "  eat                       Eat one berry (1 hour)";
       "  drink                     Drink one fresh water (1 hour)";
@@ -68,6 +74,70 @@ let help =
 let item_name = function
   | Crafting.Pickaxe -> "Pickaxe"
   | Crafting.Shelter -> "Shelter"
+
+let items = [ Crafting.Pickaxe; Crafting.Shelter ]
+
+let recipe_status game item =
+  if List.mem item (Game.items game) then `Owned
+  else
+    match Crafting.craft (Player.inventory (Game.player game)) item with
+    | Ok _ -> `Ready
+    | Error (Crafting.Missing_ingredients missing) -> `Missing missing
+
+let render_recipes game =
+  let ingredients entries =
+    entries
+    |> List.map (fun (resource, count) ->
+           Printf.sprintf "%d %s" count (String.lowercase_ascii (Resource.name resource)))
+    |> String.concat " + "
+  in
+  let describe item =
+    let status =
+      match recipe_status game item with
+      | `Owned -> "Already crafted"
+      | `Ready -> "Ready to craft"
+      | `Missing missing -> "Need " ^ ingredients missing
+    in
+    Printf.sprintf "%s — %s — %s" (item_name item)
+      (ingredients (Crafting.recipe item)) status
+  in
+  String.concat "\n" (List.map describe items)
+
+let render_actions game =
+  let player = Game.player game in
+  let location = Player.location player in
+  let command verb name = verb ^ " " ^ String.lowercase_ascii name in
+  let moves =
+    World.destinations location
+    |> List.map (fun dest -> command "move" (World.name dest))
+  in
+  let gathers =
+    World.resources (Game.world game) location
+    |> List.filter_map (fun (resource, count) ->
+           if count = 0 then None
+           else
+             let name = match resource with
+               | Resource.Fresh_water -> "water"
+               | other -> Resource.name other
+             in
+             Some (command "gather" name))
+  in
+  let crafts =
+    List.filter_map (fun item ->
+        if recipe_status game item = `Ready then Some (command "craft" (item_name item))
+        else None) items
+  in
+  let consume =
+    [ ("eat", Resource.Berries); ("drink", Resource.Fresh_water) ]
+    |> List.filter_map (fun (action, resource) ->
+           if Resource.quantity (Player.inventory player) resource > 0
+           then Some action else None)
+  in
+  let actions = moves @ gathers @ crafts @ consume @ [ "rest" ] in
+  String.concat "\n"
+    (("Available actions at the " ^ World.name location) ::
+     List.map (fun action -> "  " ^ action) actions @
+     [ "Type recipes to see what you need to craft." ])
 
 (** [show_list render values] returns comma-separated [values], or [none] when
     the list is empty. *)
@@ -115,17 +185,20 @@ let render_state game =
   let items = show_list item_name (Game.items game) in
   String.concat "\n"
     [
+      "";
+      "── Surroundings ──────────────";
       Printf.sprintf "Day %d, Hour %d" (days + 1) hour;
       render_weather (Game.weather game) shelter;
       "Location: " ^ World.name location;
       ("Shelter here: " ^ if shelter then "Yes" else "No");
       "Routes: " ^ routes;
       "Resources here: " ^ resources;
-      "Inventory: " ^ inventory;
-      "Crafted items: " ^ items;
+      "";
+      "── Survivor ──────────────────";
       Printf.sprintf "Health: %d  Hunger: %d  Thirst: %d" (Player.health player)
         (Player.hunger player) (Player.thirst player);
-      "Type help for commands.";
+      "Inventory: " ^ inventory;
+      "Crafted items: " ^ items;
     ]
 
 (** [render_success action] returns a message for a completed action. *)
