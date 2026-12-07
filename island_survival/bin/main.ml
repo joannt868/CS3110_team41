@@ -21,6 +21,9 @@ let run_action game action =
 (** [run_command game command] returns the next turn after handling [command].
 *)
 let run_command game = function
+  | Terminal.Actions ->
+      print_endline (Terminal.render_actions game);
+      Continue game
   | Terminal.Recipes ->
       print_endline (Terminal.render_recipes game);
       Continue game

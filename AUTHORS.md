@@ -36,4 +36,4 @@ explain how it works. This assistance covered:
 - the weather seed in `island_survival/bin/main.ml` and the weather section of `README.md`
 - `island_survival/test/test_weather.ml` and the extra-damage tests in `island_survival/test/test_player.ml`
 
-Joann Tran (jt868) used Codex to help implement the recipes command, update its help and documentation, and test recipe status in the terminal.
+Joann Tran (jt868) used Codex to help implement the recipes and available-actions commands, update its help and documentation, and test recipe status in the terminal.

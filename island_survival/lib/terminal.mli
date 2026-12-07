@@ -3,6 +3,7 @@
 type command =
   | Action of Game.action
   | Status
+  | Actions
   | Recipes
   | Help
   | Quit
@@ -13,6 +14,9 @@ val parse : string -> (command, string) result
 
 val help : string
 (** [help] lists all commands and their arguments. *)
+
+val render_actions : Game.t -> string
+(** Lists playable commands for the current turn of a live game. *)
 
 val render_recipes : Game.t -> string
 (** Lists ingredients and crafting status for each recipe. *)
