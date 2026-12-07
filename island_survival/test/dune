@@ -4,5 +4,6 @@
   test_crafting
   test_player
   test_game
-  test_terminal)
+  test_terminal
+  test_weather)
  (libraries ounit2 island_survival))

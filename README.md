@@ -15,6 +15,9 @@ dune build
 dune exec bin/main.exe
 ```
 
+Each run uses random weather. To replay the same weather, pass a seed, for
+example `dune exec bin/main.exe -- 6` (seed 6 has a storm on Day 2).
+
 Run the automated tests with `dune test`. The game starts at the Beach with full
 health, hunger, and thirst, and an empty inventory. Each turn shows the current
 day and hour, location, routes, local resources, inventory, crafted items, and
@@ -41,8 +44,16 @@ To reach Mountain from the Beach, enter `move forest` then `move mountain`.
 `gather fresh water` also works. The Beach starts with six stone and five fresh
 water, the Forest with eight wood and six berries, and Mountain with ten stone
 and three fresh water. A pickaxe costs one wood and two stone, and a shelter
-costs three wood. You can make each item once. Crafted items are recorded and
-displayed, but they do not change gameplay yet.
+costs three wood. You can make each item once. A pickaxe lets you gather two
+stone at a time, and a shelter is built at your current location.
+
+## Weather
+
+Day 1 is always clear. Each new day at midnight rolls 60% clear, 25% rain, or
+15% storm, and the terminal shows the current weather. Rain has no gameplay
+effect. During a storm, each hour you spend away from a shelter costs 2 extra
+health and stops rest from healing you. A shelter protects you while you are at
+its location, including while you build it, and moving uses your destination.
 
 Successful actions reduce hunger and thirst as time passes. Health reaches zero
 if survival needs are neglected, ending the run. Invalid commands and failed

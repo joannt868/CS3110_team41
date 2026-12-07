@@ -26,3 +26,12 @@ Joann Tran (jt868) used ChatGPT to help write the four OUnit tests. This assista
 
 
 Joann Tran (jt868) used Codex to help connect shelters and pickaxes to gameplay, update gather feedback, and write integration tests.
+
+Trenton Banks (tib24) used Claude (Anthropic) to help implement weather from
+the MS3 gameplay contract and draft its OUnit tests. I reviewed the code,
+checked the expected test values by hand against the contract's rates, and can
+explain how it works. This assistance covered:
+- `island_survival/lib/weather.ml`, `island_survival/lib/weather.mli`
+- weather and storm damage in `island_survival/lib/game.ml(i)`, `extra_damage` in `island_survival/lib/player.ml(i)`, and the weather line in `island_survival/lib/terminal.ml(i)`
+- the weather seed in `island_survival/bin/main.ml` and the weather section of `README.md`
+- `island_survival/test/test_weather.ml` and the extra-damage tests in `island_survival/test/test_player.ml`

@@ -88,12 +88,14 @@ val drink : t -> (t, consume_error) result
 
 (** {1 Passing time} *)
 
-val pass_hours : ?resting:bool -> int -> t -> t
+val pass_hours : ?resting:bool -> ?extra_damage:int -> int -> t -> t
 (** [pass_hours n player] advances [player] by [n] hours. Each hour, hunger
     drops by 4 and thirst by 6 (never below 0). Then health drops by 10 for each
-    of hunger and thirst that is at 0. If [resting] is [true] (default [false])
-    and neither hunger nor thirst is at 0, health instead recovers by 5 that
-    hour, up to [max_stat]. Raises [Invalid_argument] if [n] is negative. *)
+    of hunger and thirst that is at 0, plus [extra_damage] (default [0]), for
+    example storm damage. If [resting] is [true] (default [false]) and that
+    hour's total damage is 0, health instead recovers by 5 that hour, up to
+    [max_stat]; so extra damage also prevents rest recovery. Raises
+    [Invalid_argument] if [n] or [extra_damage] is negative. *)
 
 val spend : action -> t -> t
 (** [spend action player] is [pass_hours (hours action) player], resting when

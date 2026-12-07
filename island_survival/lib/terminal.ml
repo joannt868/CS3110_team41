@@ -93,6 +93,16 @@ let inventory_entries player =
 (** [days_and_hours total_hours] returns completed days and remaining hours. *)
 let days_and_hours total_hours = (total_hours / 24, total_hours mod 24)
 
+(** [render_weather weather sheltered] returns the weather line, warning when a
+    storm will cost health because there is no shelter here. *)
+let render_weather weather sheltered =
+  match weather with
+  | Weather.Storm when not sheltered ->
+      Printf.sprintf "Weather: Storm (no shelter here: -%d health per hour)"
+        Game.storm_damage
+  | Weather.Storm -> "Weather: Storm (sheltered)"
+  | Weather.Clear | Weather.Rain -> "Weather: " ^ Weather.name weather
+
 (** [render_state game] returns a complete status frame. *)
 let render_state game =
   let player = Game.player game in
@@ -106,6 +116,7 @@ let render_state game =
   String.concat "\n"
     [
       Printf.sprintf "Day %d, Hour %d" (days + 1) hour;
+      render_weather (Game.weather game) shelter;
       "Location: " ^ World.name location;
       ("Shelter here: " ^ if shelter then "Yes" else "No");
       "Routes: " ^ routes;

@@ -56,4 +56,14 @@ let rec loop game =
         | Continue updated -> loop updated
         | Stop -> ()))
 
-let () = loop (Game.initial ())
+(** [seed ()] returns the weather seed for this run: the first command-line
+    argument when it is an integer (to replay the same weather), otherwise a
+    fresh random seed. *)
+let seed () =
+  match Array.to_list Sys.argv with
+  | _ :: arg :: _ when int_of_string_opt arg <> None -> int_of_string arg
+  | _ ->
+      Random.self_init ();
+      Random.bits ()
+
+let () = loop (Game.initial ~weather:(Weather.random (seed ())) ())

@@ -3,7 +3,10 @@ type t = {
   player : Player.t;
   items : Crafting.item list;
   elapsed_hours : int;
+  schedule : int -> Weather.t;
 }
+
+let storm_damage = 2
 
 type action =
   | Move of World.location
@@ -21,13 +24,15 @@ type error =
   | Already_crafted of Crafting.item
   | Game_over
 
-(** [create world player] returns a game with no crafted items or elapsed time.
-*)
-let create world player = { world; player; items = []; elapsed_hours = 0 }
+(** [create ?weather world player] returns a game with no crafted items or
+    elapsed time, using the schedule [weather] (clear every day by default). *)
+let create ?(weather = Weather.always Weather.Clear) world player =
+  { world; player; items = []; elapsed_hours = 0; schedule = weather }
 
-(** [initial ()] returns the fixed starter world and a full player at the Beach.
-*)
-let initial () = create (World.starter ()) (Player.create World.Beach)
+(** [initial ?weather ()] returns the fixed starter world and a full player at
+    the Beach. *)
+let initial ?weather () =
+  create ?weather (World.starter ()) (Player.create World.Beach)
 
 (** [world game] returns the current island. *)
 let world game = game.world
@@ -41,17 +46,39 @@ let items game = game.items
 (** [elapsed_hours game] returns the number of in-game hours spent. *)
 let elapsed_hours game = game.elapsed_hours
 
+(** [day_of hour] returns the day number that in-game [hour] falls on. *)
+let day_of hour = hour / 24
+
+(** [weather game] returns the weather at the current hour. *)
+let weather game = game.schedule (day_of game.elapsed_hours)
+
 (** [is_alive game] returns whether the player is alive. *)
 let is_alive game = Player.is_alive game.player
 
 (** [complete game action world player items] returns a state after spending
-    time once for a successful [action]. *)
+    time once for a successful [action]. The action has already been applied, so
+    shelter is checked at the player's new location, and each hour uses the
+    weather at the start of that hour. *)
 let complete game action world player items =
+  let sheltered = World.has_shelter world (Player.location player) in
+  let resting = action = Player.Rest in
+  let rec pass hour remaining player =
+    if remaining = 0 then player
+    else
+      let exposed =
+        game.schedule (day_of hour) = Weather.Storm && not sheltered
+      in
+      let extra_damage = if exposed then storm_damage else 0 in
+      pass (hour + 1) (remaining - 1)
+        (Player.pass_hours ~resting ~extra_damage 1 player)
+  in
+  let hours = Player.hours action in
   {
+    game with
     world;
-    player = Player.spend action player;
+    player = pass game.elapsed_hours hours player;
     items;
-    elapsed_hours = game.elapsed_hours + Player.hours action;
+    elapsed_hours = game.elapsed_hours + hours;
   }
 
 (** [apply_move game destination] returns the game after moving, or reports that
