@@ -24,3 +24,5 @@ how it works. This assistance covered:
 Joann Tran (jt868) used ChatGPT to help write the four OUnit tests. This assistance covered:
 - `island_survival/test/test_crafting.ml`
 
+
+Joann Tran (jt868) used Codex to help connect shelters and pickaxes to gameplay, update gather feedback, and write integration tests.

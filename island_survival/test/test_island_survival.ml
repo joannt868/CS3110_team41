@@ -130,7 +130,7 @@ let world_gather_tests =
            match World.gather original World.Beach Resource.Stone with
            | Error _ -> assert_failure "expected stone at the beach"
            | Ok (updated, gathered) ->
-               assert_equal Resource.Stone gathered;
+               assert_equal 1 gathered;
                assert_equal 6
                  (World.quantity original World.Beach Resource.Stone);
                assert_equal 5
@@ -144,7 +144,7 @@ let world_gather_tests =
            match World.gather world World.Forest Resource.Berries with
            | Error _ -> assert_failure "expected berries in the forest"
            | Ok (updated, gathered) ->
-               assert_equal Resource.Berries gathered;
+               assert_equal 1 gathered;
                assert_equal 5
                  (World.quantity updated World.Forest Resource.Berries) );
          ( "mountain gathering updates only mountain stock" >:: fun _ ->
@@ -152,7 +152,7 @@ let world_gather_tests =
            match World.gather world World.Mountain Resource.Stone with
            | Error _ -> assert_failure "expected stone on the mountain"
            | Ok (updated, gathered) ->
-               assert_equal Resource.Stone gathered;
+               assert_equal 1 gathered;
                assert_equal 9
                  (World.quantity updated World.Mountain Resource.Stone);
                assert_equal 6
@@ -170,7 +170,7 @@ let world_gather_tests =
              if remaining = 0 then world
              else
                match World.gather world World.Beach Resource.Stone with
-               | Ok (updated, Resource.Stone) ->
+               | Ok (updated, 1) ->
                    gather_stone (remaining - 1) updated
                | _ -> assert_failure "stone ran out too early"
            in

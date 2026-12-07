@@ -118,9 +118,11 @@ let render_state game =
     ]
 
 (** [render_success action] returns a message for a completed action. *)
-let render_success = function
+let render_success ~before ~after = function
   | Game.Move location -> "Moved to " ^ World.name location ^ "."
-  | Game.Gather resource -> "Gathered 1 " ^ Resource.name resource ^ "."
+  | Game.Gather resource ->
+      let count game = Resource.quantity (Player.inventory (Game.player game)) resource in
+      Printf.sprintf "Gathered %d %s." (count after - count before) (Resource.name resource)
   | Game.Craft item -> "Crafted " ^ item_name item ^ "."
   | Game.Eat -> "Ate one berry."
   | Game.Drink -> "Drank one fresh water."

@@ -45,8 +45,9 @@ val quantity : t -> location -> Resource.t -> int
     [resource] at [location], or zero if it is unavailable there. *)
 
 val gather :
-  t -> location -> Resource.t -> (t * Resource.t, gather_error) result
-(** [gather world location resource] returns an updated world and one unit of
-    [resource] when that resource is available at [location]. It returns
+  ?amount:int -> t -> location -> Resource.t -> (t * int, gather_error) result
+(** [gather ~amount world location resource] removes up to [amount] units and
+    returns the world and actual count collected. The default is one.
+    Nonpositive amounts raise [Invalid_argument]. It returns
     [Error Unavailable_here] if the resource does not occur there, or
     [Error Depleted] if its stock is empty. The input world is unchanged. *)
