@@ -49,7 +49,8 @@ let display_tests =
            in
            let frame = Terminal.render_state game in
            assert_bool "location" (line_present "Location: Mountain" frame);
-           assert_bool "route back to forest" (line_present "Routes: Forest" frame);
+           assert_bool "route back to forest"
+             (line_present "Routes: Forest" frame);
            assert_bool "mountain resources"
              (line_present "Resources here: Stone: 10, Fresh water: 3" frame) );
          ( "shelter status is location-specific" >:: fun _ ->

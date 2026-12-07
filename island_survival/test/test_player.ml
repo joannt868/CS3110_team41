@@ -74,6 +74,30 @@ let time_tests =
            |> assert_stats ~health:50 ~hunger:68 ~thirst:52 );
        ]
 
+let extra_damage_tests =
+  "extra damage"
+  >::: [
+         ( "extra damage is taken each hour" >:: fun _ ->
+           Player.create World.Beach
+           |> Player.pass_hours ~extra_damage:2 1
+           |> assert_stats ~health:98 ~hunger:96 ~thirst:94 );
+         ( "extra damage adds to empty-stat damage" >:: fun _ ->
+           (* 100 - 10 (thirst at 0) - 2 = 88 *)
+           Player.create ~thirst:0 World.Beach
+           |> Player.pass_hours ~extra_damage:2 1
+           |> assert_stats ~health:88 ~hunger:96 ~thirst:0 );
+         ( "extra damage prevents rest recovery" >:: fun _ ->
+           Player.create ~health:50 World.Beach
+           |> Player.pass_hours ~resting:true ~extra_damage:2 1
+           |> assert_stats ~health:48 ~hunger:96 ~thirst:94 );
+         ( "negative extra damage is rejected" >:: fun _ ->
+           assert_raises
+             (Invalid_argument "Player.pass_hours: negative extra damage")
+             (fun () ->
+               Player.pass_hours ~extra_damage:(-1) 1
+                 (Player.create World.Beach)) );
+       ]
+
 let action_tests =
   "action costs"
   >::: [
@@ -192,7 +216,9 @@ let integration_tests =
              ok (World.gather world (Player.location p) Resource.Berries)
            in
            assert_equal 1 count;
-           let p = Player.receive Resource.Berries p |> Player.spend Player.Gather in
+           let p =
+             Player.receive Resource.Berries p |> Player.spend Player.Gather
+           in
            assert_stats ~health:100 ~hunger:88 ~thirst:82 p;
            let p = ok (Player.eat p) |> Player.spend Player.Eat in
            (* 88 + 20 = 108, clamped to 100, then -4 for the hour. *)
@@ -215,6 +241,7 @@ let () =
     >::: [
            creation_tests;
            time_tests;
+           extra_damage_tests;
            action_tests;
            move_tests;
            inventory_tests;

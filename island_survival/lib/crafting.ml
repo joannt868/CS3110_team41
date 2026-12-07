@@ -1,4 +1,6 @@
-type item = Pickaxe | Shelter
+type item =
+  | Pickaxe
+  | Shelter
 
 type error = Missing_ingredients of (Resource.t * int) list
 

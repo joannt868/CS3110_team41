@@ -13,9 +13,14 @@ val parse : string -> (command, string) result
 val help : string
 (** [help] lists all commands and their arguments. *)
 
+val render_weather : Weather.t -> bool -> string
+(** [render_weather weather sheltered] returns the weather line of the status
+    frame. During a storm it says whether the player is sheltered or loses
+    health each hour. *)
+
 val render_state : Game.t -> string
-(** [render_state game] returns the current location, routes, resources,
-    shelter status, inventory, items, statistics, and time as terminal text. *)
+(** [render_state game] returns the current location, routes, resources, shelter
+    status, inventory, items, statistics, and time as terminal text. *)
 
 val render_success : before:Game.t -> after:Game.t -> Game.action -> string
 (** [render_success action] returns a message for a completed [action]. *)

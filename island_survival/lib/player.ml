@@ -80,21 +80,24 @@ let drink =
       { p with thirst = clamp (p.thirst + water_value) })
 
 (** [one_hour ~resting p] advances [p] by a single hour. *)
-let one_hour ~resting p =
+let one_hour ~resting ~extra_damage p =
   let hunger = clamp (p.hunger - hunger_per_hour) in
   let thirst = clamp (p.thirst - thirst_per_hour) in
   let damage =
     (if hunger = 0 then damage_per_empty_stat else 0)
-    + if thirst = 0 then damage_per_empty_stat else 0
+    + (if thirst = 0 then damage_per_empty_stat else 0)
+    + extra_damage
   in
   let recovery = if resting && damage = 0 then rest_recovery else 0 in
   { p with hunger; thirst; health = clamp (p.health - damage + recovery) }
 
-let pass_hours ?(resting = false) n p =
+let pass_hours ?(resting = false) ?(extra_damage = 0) n p =
   if n < 0 then invalid_arg "Player.pass_hours: negative hours"
+  else if extra_damage < 0 then
+    invalid_arg "Player.pass_hours: negative extra damage"
   else
     let rec loop n p =
-      if n = 0 then p else loop (n - 1) (one_hour ~resting p)
+      if n = 0 then p else loop (n - 1) (one_hour ~resting ~extra_damage p)
     in
     loop n p
 

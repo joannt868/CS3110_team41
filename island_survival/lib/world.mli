@@ -29,8 +29,8 @@ val starter : unit -> t
     has ten Stone and three Fresh_water. No location starts with a shelter. *)
 
 val build : t -> location -> t
-(** [build world location] returns a world with a shelter at [location].
-    The input world and resource stocks are unchanged. If a shelter is already
+(** [build world location] returns a world with a shelter at [location]. The
+    input world and resource stocks are unchanged. If a shelter is already
     present there, the world is returned unchanged. *)
 
 val has_shelter : t -> location -> bool
