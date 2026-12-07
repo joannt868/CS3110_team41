@@ -185,17 +185,20 @@ let render_state game =
   let items = show_list item_name (Game.items game) in
   String.concat "\n"
     [
+      "";
+      "── Surroundings ──────────────";
       Printf.sprintf "Day %d, Hour %d" (days + 1) hour;
       render_weather (Game.weather game) shelter;
       "Location: " ^ World.name location;
       ("Shelter here: " ^ if shelter then "Yes" else "No");
       "Routes: " ^ routes;
       "Resources here: " ^ resources;
-      "Inventory: " ^ inventory;
-      "Crafted items: " ^ items;
+      "";
+      "── Survivor ──────────────────";
       Printf.sprintf "Health: %d  Hunger: %d  Thirst: %d" (Player.health player)
         (Player.hunger player) (Player.thirst player);
-      "Type help for commands.";
+      "Inventory: " ^ inventory;
+      "Crafted items: " ^ items;
     ]
 
 (** [render_success action] returns a message for a completed action. *)

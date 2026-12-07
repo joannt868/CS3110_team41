@@ -1,6 +1,7 @@
 open Island_survival
 
 type turn =
+  | Prompt
   | Continue of Game.t
   | Stop
 
@@ -13,7 +14,7 @@ let run_action game action =
   match Game.step game action with
   | Error reason ->
       print_endline (Terminal.render_error reason);
-      Continue game
+      Prompt
   | Ok updated ->
       print_endline (Terminal.render_success ~before:game ~after:updated action);
       Continue updated
@@ -23,13 +24,13 @@ let run_action game action =
 let run_command game = function
   | Terminal.Actions ->
       print_endline (Terminal.render_actions game);
-      Continue game
+      Prompt
   | Terminal.Recipes ->
       print_endline (Terminal.render_recipes game);
-      Continue game
+      Prompt
   | Terminal.Help ->
       print_endline Terminal.help;
-      Continue game
+      Prompt
   | Terminal.Status -> Continue game
   | Terminal.Quit ->
       finish game;
@@ -42,7 +43,7 @@ let run_line game line =
   match Terminal.parse line with
   | Error message ->
       print_endline message;
-      Continue game
+      Prompt
   | Ok command -> run_command game command
 
 (** [loop game] returns [()] after reading commands until death, quit, or
@@ -50,7 +51,11 @@ let run_line game line =
 let rec loop game =
   print_endline (Terminal.render_state game);
   if not (Game.is_alive game) then finish game
-  else (
+  else prompt game
+
+and prompt game =
+    print_endline "\n── Commands ──────────────────";
+    print_endline "actions · recipes · help · status · quit";
     print_string "> ";
     flush stdout;
     match read_line () with
@@ -59,8 +64,9 @@ let rec loop game =
         finish game
     | line -> (
         match run_line game line with
+        | Prompt -> prompt game
         | Continue updated -> loop updated
-        | Stop -> ()))
+        | Stop -> ())
 
 (** [seed ()] returns the weather seed for this run: the first command-line
     argument when it is an integer (to replay the same weather), otherwise a
