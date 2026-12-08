@@ -60,6 +60,16 @@ let schedule_tests =
                assert_equal ~printer (Weather.random 42 day)
                  (Weather.random 42 day))
              [ 1; 2; 10; 365 ] );
+         ( "seeded weather is the same on every OCaml version" >:: fun _ ->
+           (* Expected days 1-7 for seed 7 were computed independently with a
+              Python reimplementation of the documented 32-bit hash; the
+              README's storm-on-Day-2 example relies on day 1 being a storm. *)
+           assert_equal
+             ~printer:(fun l -> String.concat "," (List.map Weather.name l))
+             Weather.[ Storm; Clear; Clear; Clear; Storm; Storm; Storm ]
+             (List.init 7 (fun d -> Weather.random 7 (d + 1)));
+           assert_equal ~printer Weather.Clear (Weather.random (-7) 1);
+           assert_equal ~printer Weather.Storm (Weather.random (-7) 3) );
          ( "different seeds give different runs" >:: fun _ ->
            let run seed = List.init 30 (fun d -> Weather.random seed (d + 1)) in
            assert_bool "30-day runs differ" (run 1 <> run 2) );
