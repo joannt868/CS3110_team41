@@ -19,8 +19,9 @@ val of_roll : int -> t
 
 val random : int -> int -> t
 (** [random seed] returns a schedule for one run. Day [0] is always [Clear].
-    Every later day rolls once using [seed] and the day number, so the same seed
-    and day always give the same weather, and days are independent. *)
+    Every later day rolls once from a hash of [seed] and the day number, so the
+    same seed and day give the same weather on every OCaml version and platform.
+    Seed [7] has a storm on Day 2 (day [1]). *)
 
 val fixed : t list -> int -> t
 (** [fixed days] returns a schedule whose day [i] is element [i] of [days], and

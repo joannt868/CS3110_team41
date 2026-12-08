@@ -16,7 +16,7 @@ dune exec bin/main.exe
 ```
 
 Each run uses random weather. To replay the same weather, pass a seed, for
-example `dune exec bin/main.exe -- 6` (seed 6 has a storm on Day 2).
+example `dune exec bin/main.exe -- 7` (seed 7 has a storm on Day 2 on every OCaml version).
 
 Run the automated tests with `dune test`. The game starts at the Beach with full
 health, hunger, and thirst, and an empty inventory. Each turn shows the current

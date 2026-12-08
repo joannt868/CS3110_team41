@@ -50,23 +50,22 @@ let run_line game line =
     end-of-file. It prints the game state before each prompt. *)
 let rec loop game =
   print_endline (Terminal.render_state game);
-  if not (Game.is_alive game) then finish game
-  else prompt game
+  if not (Game.is_alive game) then finish game else prompt game
 
 and prompt game =
-    print_endline "\n── Commands ──────────────────";
-    print_endline "actions · recipes · help · status · quit";
-    print_string "> ";
-    flush stdout;
-    match read_line () with
-    | exception End_of_file ->
-        print_newline ();
-        finish game
-    | line -> (
-        match run_line game line with
-        | Prompt -> prompt game
-        | Continue updated -> loop updated
-        | Stop -> ())
+  print_endline "\n── Commands ──────────────────";
+  print_endline "actions · recipes · help · status · quit";
+  print_string "> ";
+  flush stdout;
+  match read_line () with
+  | exception End_of_file ->
+      print_newline ();
+      finish game
+  | line -> (
+      match run_line game line with
+      | Prompt -> prompt game
+      | Continue updated -> loop updated
+      | Stop -> ())
 
 (** [seed ()] returns the weather seed for this run: the first command-line
     argument when it is an integer (to replay the same weather), otherwise a

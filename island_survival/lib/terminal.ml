@@ -58,9 +58,11 @@ let help =
     [
       "Commands:";
       "  move beach|forest|mountain  Move to a connected location (2 hours)";
-      "  gather stone|water|wood|berries  Collect one unit, or up to two stone with a pickaxe (1 hour)";
+      "  gather stone|water|wood|berries  Collect one unit, or up to two stone \
+       with a pickaxe (1 hour)";
       "  actions                   Show currently available actions (no time)";
-      "  recipes                   Show ingredients and crafting status (no time)";
+      "  recipes                   Show ingredients and crafting status (no \
+       time)";
       "  craft pickaxe|shelter     Make one item (2 hours)";
       "  eat                       Eat one berry (1 hour)";
       "  drink                     Drink one fresh water (1 hour)";
@@ -88,7 +90,8 @@ let render_recipes game =
   let ingredients entries =
     entries
     |> List.map (fun (resource, count) ->
-           Printf.sprintf "%d %s" count (String.lowercase_ascii (Resource.name resource)))
+        Printf.sprintf "%d %s" count
+          (String.lowercase_ascii (Resource.name resource)))
     |> String.concat " + "
   in
   let describe item =
@@ -99,7 +102,8 @@ let render_recipes game =
       | `Missing missing -> "Need " ^ ingredients missing
     in
     Printf.sprintf "%s — %s — %s" (item_name item)
-      (ingredients (Crafting.recipe item)) status
+      (ingredients (Crafting.recipe item))
+      status
   in
   String.concat "\n" (List.map describe items)
 
@@ -114,30 +118,35 @@ let render_actions game =
   let gathers =
     World.resources (Game.world game) location
     |> List.filter_map (fun (resource, count) ->
-           if count = 0 then None
-           else
-             let name = match resource with
-               | Resource.Fresh_water -> "water"
-               | other -> Resource.name other
-             in
-             Some (command "gather" name))
+        if count = 0 then None
+        else
+          let name =
+            match resource with
+            | Resource.Fresh_water -> "water"
+            | other -> Resource.name other
+          in
+          Some (command "gather" name))
   in
   let crafts =
-    List.filter_map (fun item ->
-        if recipe_status game item = `Ready then Some (command "craft" (item_name item))
-        else None) items
+    List.filter_map
+      (fun item ->
+        if recipe_status game item = `Ready then
+          Some (command "craft" (item_name item))
+        else None)
+      items
   in
   let consume =
     [ ("eat", Resource.Berries); ("drink", Resource.Fresh_water) ]
     |> List.filter_map (fun (action, resource) ->
-           if Resource.quantity (Player.inventory player) resource > 0
-           then Some action else None)
+        if Resource.quantity (Player.inventory player) resource > 0 then
+          Some action
+        else None)
   in
   let actions = moves @ gathers @ crafts @ consume @ [ "rest" ] in
   String.concat "\n"
-    (("Available actions at the " ^ World.name location) ::
-     List.map (fun action -> "  " ^ action) actions @
-     [ "Type recipes to see what you need to craft." ])
+    (("Available actions at the " ^ World.name location)
+     :: List.map (fun action -> "  " ^ action) actions
+    @ [ "Type recipes to see what you need to craft." ])
 
 (** [show_list render values] returns comma-separated [values], or [none] when
     the list is empty. *)

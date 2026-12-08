@@ -162,7 +162,9 @@ let world_gather_tests =
                  (World.quantity updated World.Forest Resource.Wood) );
          ( "gathering supports requested amounts and partial stocks" >:: fun _ ->
            let original = World.starter () in
-           match World.gather ~amount:2 original World.Mountain Resource.Stone with
+           match
+             World.gather ~amount:2 original World.Mountain Resource.Stone
+           with
            | Error _ -> assert_failure "expected two mountain stones"
            | Ok (twice, 2) -> (
                assert_equal 8
@@ -190,7 +192,8 @@ let world_gather_tests =
              (Invalid_argument "World.gather: amount must be positive")
              (fun () ->
                ignore
-                 (World.gather ~amount:(-1) world World.Beach Resource.Stone)) );
+                 (World.gather ~amount:(-1) world World.Beach Resource.Stone))
+         );
          ( "resource unavailable at location" >:: fun _ ->
            let world = World.starter () in
            assert_equal (Error World.Unavailable_here)
@@ -252,7 +255,8 @@ let world_shelter_tests =
            assert_equal
              (World.resources original World.Beach)
              (World.resources built World.Beach);
-           assert_equal (World.resources original World.Mountain)
+           assert_equal
+             (World.resources original World.Mountain)
              (World.resources built World.Mountain);
            assert_equal built (World.build built World.Forest) );
          ( "building a shelter at mountain preserves its resources" >:: fun _ ->
@@ -264,11 +268,14 @@ let world_shelter_tests =
              (not (World.has_shelter built World.Beach));
            assert_bool "forest has no shelter"
              (not (World.has_shelter built World.Forest));
-           assert_equal (World.resources original World.Mountain)
+           assert_equal
+             (World.resources original World.Mountain)
              (World.resources built World.Mountain);
-           assert_equal (World.resources original World.Beach)
+           assert_equal
+             (World.resources original World.Beach)
              (World.resources built World.Beach);
-           assert_equal (World.resources original World.Forest)
+           assert_equal
+             (World.resources original World.Forest)
              (World.resources built World.Forest) );
          ( "gathering preserves the shelter" >:: fun _ ->
            let built = World.build (World.starter ()) World.Forest in

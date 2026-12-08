@@ -5,13 +5,13 @@ type location =
   | Mountain
 
 type t
-(** An immutable island containing resource stocks and location-based shelters. *)
+(** An immutable island containing resource stocks and location-based shelters.
+*)
 
 (** The reason gathering cannot succeed. *)
 type gather_error =
   | Unavailable_here
-  | Depleted
-(** Reasons why [gather] cannot collect a resource. *)
+  | Depleted  (** Reasons why [gather] cannot collect a resource. *)
 
 val name : location -> string
 (** [name location] returns the display name for [location]. *)
@@ -22,19 +22,18 @@ val destinations : location -> location list
     Mountain reaches Forest. *)
 
 val can_move : location -> location -> bool
-(** [can_move origin destination] returns [true] exactly when [destination]
-    is directly reachable from [origin]. *)
+(** [can_move origin destination] returns [true] exactly when [destination] is
+    directly reachable from [origin]. *)
 
 val starter : unit -> t
-(** [starter ()] returns a new starter World with six Stone and five
-    Fresh_water at Beach, eight Wood and six Berries at Forest, and ten Stone
-    and three Fresh_water at Mountain. No location starts with a shelter. *)
+(** [starter ()] returns a new starter World with six Stone and five Fresh_water
+    at Beach, eight Wood and six Berries at Forest, and ten Stone and three
+    Fresh_water at Mountain. No location starts with a shelter. *)
 
 val build : t -> location -> t
-(** [build world location] returns a World equivalent to [world] with a
-    shelter at [location]. The input [world] and all resource stocks remain
-    unchanged. If [location] already has a shelter, the result is equivalent
-    to [world]. *)
+(** [build world location] returns a World equivalent to [world] with a shelter
+    at [location]. The input [world] and all resource stocks remain unchanged.
+    If [location] already has a shelter, the result is equivalent to [world]. *)
 
 val has_shelter : t -> location -> bool
 (** [has_shelter world location] returns [true] exactly when [location] has a
@@ -42,8 +41,8 @@ val has_shelter : t -> location -> bool
 
 val resources : t -> location -> (Resource.t * int) list
 (** [resources world location] returns the native resources at [location] and
-    their remaining quantities, including resources whose quantity is zero.
-    The input [world] remains unchanged. *)
+    their remaining quantities, including resources whose quantity is zero. The
+    input [world] remains unchanged. *)
 
 val quantity : t -> location -> Resource.t -> int
 (** [quantity world location resource] returns the remaining quantity of
